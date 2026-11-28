@@ -1,12 +1,11 @@
-
 import { useEffect, useState } from "react";
 import {
-  FiX,
+  FiArrowLeft,
   FiFileText,
   FiInfo,
-  FiTag,
-  FiArrowLeft,
   FiLoader,
+  FiTag,
+  FiX,
 } from "react-icons/fi";
 import { fetchTags, updateDocument } from "../../../services/documentService";
 import "./EditDocumentModal.css";
@@ -16,6 +15,13 @@ const NIVEIS_ACESSO = [
   { value: "comercial", label: "Comercial" },
   { value: "militar", label: "Militar" },
   { value: "operador", label: "Operador" },
+];
+
+const SETORES = [
+  { value: "tecnico", label: "Técnico" },
+  { value: "normativo", label: "Normativo" },
+  { value: "juridico", label: "Jurídico" },
+  { value: "qualitativo", label: "Qualitativo" },
 ];
 
 function normalizeValue(value) {
@@ -62,6 +68,9 @@ function EditDocumentModal({
   const [name, setName] = useState(document?.nome || "");
   const [accessLevel, setAccessLevel] = useState(
     findOptionValue(document?.nivel, NIVEIS_ACESSO, "basico")
+  );
+  const [setor, setSetor] = useState(
+    findOptionValue(document?.setor, SETORES, "")
   );
   const [selectedTags, setSelectedTags] = useState(
     (document?.etiquetas || [])
@@ -214,6 +223,9 @@ function EditDocumentModal({
     if (accessLevel !== findOptionValue(document.nivel, NIVEIS_ACESSO, "basico")) {
       payload.nivel = accessLevel;
     }
+    if (setor && setor !== findOptionValue(document.setor, SETORES, "")) {
+      payload.setor = setor;
+    }
     const tagValues = selectedTags.map((tag) => tag.id_etiqueta ?? tag.nome);
     const originalTagValues = (document.etiquetas || [])
       .filter((tag) => getTagName(tag))
@@ -250,8 +262,8 @@ function EditDocumentModal({
       }
       setError(
         err?.response?.data?.detail ||
-          err?.message ||
-          "Não foi possível salvar as alterações."
+        err?.message ||
+        "Não foi possível salvar as alterações."
       );
     } finally {
       setSaving(false);
@@ -320,6 +332,26 @@ function EditDocumentModal({
             />
           </div>
 
+          <div className="edit-document-fields-row">
+            <div className="edit-document-field">
+              <label htmlFor="edit-document-sector">
+                Setor
+              </label>
+              <select
+                id="edit-document-sector"
+                value={setor}
+                disabled={saving}
+                onChange={(event) => setSetor(event.target.value)}
+              >
+                <option value="">Manter setor atual</option>
+                {SETORES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="edit-document-field">
               <label htmlFor="edit-document-level">
                 Nível de acesso *
@@ -339,6 +371,7 @@ function EditDocumentModal({
                 ))}
               </select>
             </div>
+          </div>
 
           <div className="edit-document-field">
             <label htmlFor="edit-document-tags">Etiquetas</label>
