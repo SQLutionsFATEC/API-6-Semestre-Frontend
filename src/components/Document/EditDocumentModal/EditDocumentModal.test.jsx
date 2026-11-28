@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
@@ -6,7 +7,6 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EditDocumentModal from "./EditDocumentModal";
 
 const documentMock = {
@@ -21,7 +21,7 @@ const documentMock = {
 
 describe("EditDocumentModal", () => {
   beforeEach(() => {
-    vi.spyOn(window, "alert").mockImplementation(() => { });
+    vi.spyOn(window, "alert").mockImplementation(() => {});
   });
   afterEach(() => {
     cleanup();
@@ -133,7 +133,7 @@ describe("EditDocumentModal", () => {
     });
   });
 
-  it("exibe 'Manter setor atual' como opção padrão quando setor não é reconhecido", () => {
+  it("cai no primeiro setor da lista quando o setor do documento não é reconhecido", () => {
     render(
       <EditDocumentModal
         document={{ ...documentMock, setor: "setor-desconhecido" }}
@@ -142,7 +142,7 @@ describe("EditDocumentModal", () => {
       />
     );
 
-    expect(screen.getByLabelText("Setor")).toHaveValue("");
+    expect(screen.getByLabelText("Setor")).toHaveValue("tecnico");
   });
 
   it("valida o nome com alert antes de enviar", async () => {
