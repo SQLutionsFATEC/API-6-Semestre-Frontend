@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  FiArrowLeft,
+  FiX,
   FiFileText,
   FiInfo,
-  FiLoader,
   FiTag,
-  FiX,
+  FiArrowLeft,
+  FiLoader,
 } from "react-icons/fi";
 import { fetchTags, updateDocument } from "../../../services/documentService";
 import "./EditDocumentModal.css";
@@ -262,8 +262,8 @@ function EditDocumentModal({
       }
       setError(
         err?.response?.data?.detail ||
-        err?.message ||
-        "Não foi possível salvar as alterações."
+          err?.message ||
+          "Não foi possível salvar as alterações."
       );
     } finally {
       setSaving(false);
@@ -343,7 +343,6 @@ function EditDocumentModal({
                 disabled={saving}
                 onChange={(event) => setSetor(event.target.value)}
               >
-                <option value="">Manter setor atual</option>
                 {SETORES.map((item) => (
                   <option key={item.value} value={item.value}>
                     {item.label}
