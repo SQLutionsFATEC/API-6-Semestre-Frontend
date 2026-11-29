@@ -41,7 +41,8 @@ describe("EditDocumentModal", () => {
     expect(screen.getByLabelText("Nome do documento *")).toHaveValue(
       "Relatório financeiro.pdf"
     );
-    expect(screen.queryByLabelText("Setor responsável *")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Setor")).toBeInTheDocument();
+    expect(screen.getByLabelText("Setor")).toHaveValue("tecnico");
     expect(screen.getByLabelText("Nível de acesso *")).toHaveValue("basico");
     expect(
       screen.getByText(/O arquivo não pode ser alterado nesta tela/)
@@ -64,6 +65,84 @@ describe("EditDocumentModal", () => {
     expect(
       screen.getByRole("option", { name: "Operador" })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Técnico" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Jurídico" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Normativo" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Qualitativo" })
+    ).toBeInTheDocument();
+  });
+
+  it("inclui o setor no payload quando ele é alterado", async () => {
+    const updateDocumentFn = vi.fn().mockResolvedValue("");
+
+    render(
+      <EditDocumentModal
+        document={documentMock}
+        onClose={vi.fn()}
+        onBackToDetails={vi.fn()}
+        updateDocumentFn={updateDocumentFn}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Nome do documento *"), {
+      target: { value: "Relatório atualizado.pdf" },
+    });
+    fireEvent.change(screen.getByLabelText("Setor"), {
+      target: { value: "juridico" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+    await waitFor(() => {
+      expect(updateDocumentFn).toHaveBeenCalledWith(10, {
+        nome: "Relatório atualizado.pdf",
+        setor: "juridico",
+      });
+    });
+  });
+
+  it("não inclui o setor no payload quando ele não é alterado", async () => {
+    const updateDocumentFn = vi.fn().mockResolvedValue("");
+
+    render(
+      <EditDocumentModal
+        document={documentMock}
+        onClose={vi.fn()}
+        onBackToDetails={vi.fn()}
+        updateDocumentFn={updateDocumentFn}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Nome do documento *"), {
+      target: { value: "Relatório atualizado.pdf" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+    await waitFor(() => {
+      expect(updateDocumentFn).toHaveBeenCalledWith(10, {
+        nome: "Relatório atualizado.pdf",
+      });
+    });
+  });
+
+  it("cai no primeiro setor da lista quando o setor do documento não é reconhecido", () => {
+    render(
+      <EditDocumentModal
+        document={{ ...documentMock, setor: "setor-desconhecido" }}
+        onClose={vi.fn()}
+        onBackToDetails={vi.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText("Setor")).toHaveValue("tecnico");
   });
 
   it("valida o nome com alert antes de enviar", async () => {
